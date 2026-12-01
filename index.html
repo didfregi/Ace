@@ -157,6 +157,7 @@ const CH=[
  {n:'동@우',p:'급식 난사',d:'젓가락 두 줄 연사 + 사방으로 튀는 밥풀',c:'#e9e4d4'},
  {n:'미친개구리',p:'개굴 점프',d:'펄쩍 뛰었다 착지할 때마다 충격파 + 혀 저격',c:'#7be06b'}];
 const NC=CH.length;
+const SEQ=[3,4,1,6,2,5,7,0,8]; // 캐릭터 선택 화면과 보스 등장 순서
 
 /* ---------- renderer ---------- */
 const cv=$('#c');
@@ -325,11 +326,11 @@ for(let i=0;i<12;i++){const a=i/12*Math.PI*2,x=Math.sin(a)*18,z=Math.cos(a)*18;P
 
 /* ---------- select stage ---------- */
 const selG=new T3.Group();scene.add(selG);const selC=[];
-for(let i=0;i<NC;i++){const c=build(i);c.position.set((i-(NC-1)/2)*2.4,0,0);selG.add(c);selC.push(c);}
+for(let p=0;p<NC;p++){const c=build(SEQ[p]);c.position.set((p-(NC-1)/2)*2.4,0,0);selG.add(c);selC.push(c);}
 const spot=new T3.Mesh(new T3.RingGeometry(.7,.85,40),new T3.MeshBasicMaterial({color:'#49f2c8',side:T3.DoubleSide}));spot.rotation.x=-Math.PI/2;spot.position.y=.03;selG.add(spot);
-let sel=0;
+let pos=0,sel=SEQ[0];
 const dots=$('#dots');dots.innerHTML=CH.map(()=>'<i></i>').join('');
-function pick(d){sel=(sel+d+NC)%NC;const c=CH[sel];$('#sn').textContent=c.n;const sp=$('#sp');sp.textContent='보스 패턴 · '+c.p;sp.style.background=c.c;$('#sd').textContent=c.d;[...dots.children].forEach((e,i)=>e.classList.toggle('on',i===sel));}
+function pick(d){pos=(pos+d+NC)%NC;sel=SEQ[pos];const c=CH[sel];$('#sn').textContent=c.n;const sp=$('#sp');sp.textContent='보스 패턴 · '+c.p;sp.style.background=c.c;$('#sd').textContent=c.d;[...dots.children].forEach((e,i)=>e.classList.toggle('on',i===pos));}
 pick(0);
 $('#pv').onclick=()=>pick(-1);$('#nx').onclick=()=>pick(1);$('#go').onclick=()=>start();
 {let sx=null;cv.addEventListener('touchstart',e=>{if(mode==='select')sx=e.touches[0].clientX;},{passive:true});cv.addEventListener('touchend',e=>{if(mode==='select'&&sx!==null){const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)pick(dx<0?1:-1);}sx=null;});}
@@ -372,7 +373,7 @@ function setBoss(){if(boss)dying.push(boss);const ci=order[bossIdx%order.length]
 function cleanup(){clearB();if(player)scene.remove(player);if(boss)scene.remove(boss);for(const d of dying)scene.remove(d);dying.length=0;if(coin){scene.remove(coin);coin=null;}player=boss=null;}
 function start(){cleanup();mode='play';selG.visible=false;$('#sel').hidden=true;$('#ov').hidden=true;hud.hidden=false;$('#gl').hidden=false;glT=0;
  player=build(sel);player.position.set(0,0,9);const ring=new T3.Mesh(new T3.RingGeometry(.55,.68,32),new T3.MeshBasicMaterial({color:'#49f2c8',side:T3.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;player.add(ring);scene.add(player);
- order=CH.map((_,i)=>i).filter(i=>i!==sel);bossIdx=0;phase=0;time=0;coins=0;lives=3;inv=1.2;coinCd=1;hearts();setBoss();}
+ order=SEQ.filter(i=>i!==sel);bossIdx=0;phase=0;time=0;coins=0;lives=3;inv=1.2;coinCd=1;hearts();setBoss();}
 function hit(){lives--;inv=1.8;shake=.5;hearts();flash.style.transition='none';flash.style.opacity=1;requestAnimationFrame(()=>{flash.style.transition='opacity .5s';flash.style.opacity=0;});clearB(3.5);
  try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}
  if(lives<=0){mode='over';overT=0;const s=score();if(s>best){best=s;try{localStorage.setItem('ace-best',s);}catch(e){}}
@@ -426,10 +427,10 @@ cv.addEventListener('pointerup',jup);cv.addEventListener('pointercancel',jup);
 
 /* ---------- loop ---------- */
 const ease=(dt,k)=>1-Math.exp(-k*dt);
-function updSelect(dt){const x=(sel-(NC-1)/2)*2.4;const port=cam.aspect<.8;
+function updSelect(dt){const x=(pos-(NC-1)/2)*2.4;const port=cam.aspect<.8;
  cam.position.lerp(new V(x*.85,port?2.6:2.1,port?7.6:5.4),ease(dt,4));look.lerp(new V(x,1.25,0),ease(dt,5));cam.lookAt(look);
  spot.position.x+=(x-spot.position.x)*ease(dt,10);
- selC.forEach((c,i)=>{const on=i===sel;c.rotation.y+=((on?Math.sin(T*1.5)*.6:0)-c.rotation.y)*ease(dt,6);c.position.y=on?Math.abs(Math.sin(T*3))*.18:0;c.userData.head.rotation.z=c.userData.tilt+(on?Math.sin(T*3)*.08:0);});}
+ selC.forEach((c,i)=>{const on=i===pos;c.rotation.y+=((on?Math.sin(T*1.5)*.6:0)-c.rotation.y)*ease(dt,6);c.position.y=on?Math.abs(Math.sin(T*3))*.18:0;c.userData.head.rotation.z=c.userData.tilt+(on?Math.sin(T*3)*.08:0);});}
 function updPlay(dt){
  const ci0=boss.userData.ci,hard=ci0!==1;const up=[0,3,4].includes(ci0),dn=ci0===7||ci0===8;VM=(hard?1.22:1)*(up?1.1:1);const d=(1+Math.floor(phase/order.length)*.3)*(hard?1.4:1)*(up?1.3:1)*(dn?.88:1);
  if(mode==='play'){time+=dt;phT+=dt;inv-=dt;
