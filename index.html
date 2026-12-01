@@ -165,7 +165,7 @@ const CH=[
  {n:'동@우',p:'급식 난사',d:'젓가락 두 줄 연사 + 사방으로 튀는 밥풀',c:'#e9e4d4'},
  {n:'미친개구리',p:'개굴 점프',d:'펄쩍 뛰었다 착지할 때마다 충격파 + 혀 저격',c:'#7be06b'}];
 const NC=CH.length;
-const AB=['보스 4명 연속 노데미지면 ♥ 회복','이동 속도 빠름','목숨 +1 (♥4개로 시작)','얇은 몸: 피격 판정 작음','8초마다 2초간 탄속 느리게','보스 등장 5초 뒤 3초간 수면 무적','노란 코인 점수 2.5배','노데미지로 넘긴 보스마다 +50점','보스마다 다른 캐릭 능력 랜덤 복사'];
+const AB=['보스 5명 연속 노데미지면 ♥ 회복','이동 속도 빠름','목숨 +1 (♥4개로 시작)','얇은 몸: 피격 판정 작음','8초마다 2초간 탄속 느리게','보스 등장 5초 뒤 3초간 수면 무적','노란 코인 점수 2.5배','노데미지로 넘긴 보스마다 +50점','보스마다 다른 캐릭 능력 랜덤 복사'];
 const ABS=['노데미지 회복','스피드','목숨+1','얇은 몸','탄속 감소','수면 무적','코인 보너스','노데미지 보너스','능력 복사'];
 const SEQ=[3,4,1,6,2,5,7,0,8]; // 캐릭터 선택 화면과 보스 등장 순서
 
@@ -361,7 +361,7 @@ function clearB(near){for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];if
 const aim=b=>Math.atan2(pp.x-b.x,pp.z-b.z);
 const has=i=>ab===i;
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');toastT=2;}
-function abText(){let t=ABS[ab];if(sel===8)t='복사: '+t;if(has(4))t+=slowT>0?' (발동!)':` (${Math.ceil(slowCd)}초)`;if(has(5))t+=sleepT>0?' (Zzz)':st.slept?' (사용)':` (${Math.max(0,Math.ceil(5-phT))}초)`;if(has(0))t+=` (${clean}/4)`;$('#ab').textContent=t;}
+function abText(){let t=ABS[ab];if(sel===8)t='복사: '+t;if(has(4))t+=slowT>0?' (발동!)':` (${Math.ceil(slowCd)}초)`;if(has(5))t+=sleepT>0?' (Zzz)':st.slept?' (사용)':` (${Math.max(0,Math.ceil(5-phT))}초)`;if(has(0))t+=` (${clean}/5)`;$('#ab').textContent=t;}
 const PAT=[
  (dt,b,d)=>{st.a+=dt*2.3;if((st.cd-=dt)<=0){st.cd=.12/d;for(let k=0;k<3;k++)shoot(b.x,b.z,st.a+k*2.094,4.5,'#ffb36b');}},
  (dt,b,d)=>{if((st.cd-=dt)<=0){st.cd=1.25/d;st.a+=.13;const n=20;for(let k=0;k<n;k++)shoot(b.x,b.z,st.a+k*6.283/n,3.8,'#b48cff',{wave:k%2?1:-1});}},
@@ -393,7 +393,7 @@ function cleanup(){clearB();for(const p of pb)scene.remove(p.m);pb.length=0;if(p
 function start(){cleanup();mode='play';selG.visible=false;$('#sel').hidden=true;$('#ov').hidden=true;hud.hidden=false;$('#gl').hidden=false;glT=0;
  player=build(sel);player.position.set(0,0,9);lp.set(0,0,9);pv.set(0,0,0);const ring=new T3.Mesh(new T3.RingGeometry(.55,.68,32),new T3.MeshBasicMaterial({color:'#49f2c8',side:T3.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;player.add(ring);scene.add(player);
  order=SEQ.filter(i=>i!==sel);bossIdx=0;phase=0;time=0;coins=0;ab=sel;maxL=sel===2?4:3;lives=maxL;clean=0;slowT=0;slowCd=8;sleepT=0;fireCd=0;inv=1.2;coinCd=1;if(sel===3)player.scale.set(.7,1,.7);hearts();setBoss();}
-function nextBoss(){if(has(7)&&!st.hurt){coins+=50;toast('노데미지 클리어 · +50점');}if(has(0)){clean++;if(clean>=4){if(lives<maxL){lives++;hearts();toast('세이지 노데미지 보상 · ♥ 회복!');}clean=0;}}phase++;bossIdx++;clearB();setBoss();}
+function nextBoss(){if(has(7)&&!st.hurt){coins+=50;toast('노데미지 클리어 · +50점');}if(has(0)){clean++;if(clean>=5){if(lives<maxL){lives++;hearts();toast('세이지 노데미지 보상 · ♥ 회복!');}clean=0;}}phase++;bossIdx++;clearB();setBoss();}
 function hit(){lives--;clean=0;st.hurt=1;inv=1.8;shake=.5;hearts();flash.style.transition='none';flash.style.opacity=1;requestAnimationFrame(()=>{flash.style.transition='opacity .5s';flash.style.opacity=0;});clearB(3.5);
  try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}
  if(lives<=0){mode='over';overT=0;const s=score();if(s>best){best=s;try{localStorage.setItem('ace-best',s);}catch(e){}}
