@@ -372,7 +372,7 @@ function setBoss(){if(boss)dying.push(boss);const ci=order[bossIdx%order.length]
 function cleanup(){clearB();if(player)scene.remove(player);if(boss)scene.remove(boss);for(const d of dying)scene.remove(d);dying.length=0;if(coin){scene.remove(coin);coin=null;}player=boss=null;}
 function start(){cleanup();mode='play';selG.visible=false;$('#sel').hidden=true;$('#ov').hidden=true;hud.hidden=false;$('#gl').hidden=false;glT=0;
  player=build(sel);player.position.set(0,0,9);const ring=new T3.Mesh(new T3.RingGeometry(.55,.68,32),new T3.MeshBasicMaterial({color:'#49f2c8',side:T3.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;player.add(ring);scene.add(player);
- order=CH.map((_,i)=>i).filter(i=>i!==sel).reverse();bossIdx=0;phase=0;time=0;coins=0;lives=3;inv=1.2;coinCd=1;hearts();setBoss();}
+ order=CH.map((_,i)=>i).filter(i=>i!==sel);bossIdx=0;phase=0;time=0;coins=0;lives=3;inv=1.2;coinCd=1;hearts();setBoss();}
 function hit(){lives--;inv=1.8;shake=.5;hearts();flash.style.transition='none';flash.style.opacity=1;requestAnimationFrame(()=>{flash.style.transition='opacity .5s';flash.style.opacity=0;});clearB(3.5);
  try{navigator.vibrate&&navigator.vibrate(120);}catch(e){}
  if(lives<=0){mode='over';overT=0;const s=score();if(s>best){best=s;try{localStorage.setItem('ace-best',s);}catch(e){}}
